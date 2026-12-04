@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B0E14">
+<title>RPG Powerlifter</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B0E14'/%3E%3Cg stroke='%2300F0FF' stroke-width='2.4' stroke-linecap='round'%3E%3Cline x1='4.5' y1='16' x2='27.5' y2='16'/%3E%3Cline x1='8' y1='11' x2='8' y2='21'/%3E%3Cline x1='11.5' y1='12.5' x2='11.5' y2='19.5'/%3E%3Cline x1='20.5' y1='12.5' x2='20.5' y2='19.5'/%3E%3Cline x1='24' y1='11' x2='24' y2='21'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">~/cyber-gym-rpg <span>$</span></div>
+  <nav class="tabs" role="tablist" aria-label="Экраны приложения">
+    <button class="tab active" data-tab="hero" role="tab" aria-selected="true">01_HERO.exe</button>
+    <button class="tab" data-tab="log" role="tab" aria-selected="false">02_LOG_WORKOUT.sh</button>
+    <button class="tab" data-tab="analytics" role="tab" aria-selected="false">03_ANALYTICS_1RM.db</button>
+    <button class="tab" data-tab="history" role="tab" aria-selected="false">04_HISTORY.log</button>
+  </nav>
+  <div class="sync-wrap">
+    <div class="sync-row">
+      <button class="sync" id="syncStatus" title="Синхронизировать с GitHub Gist">
+        <span class="dot"></span>
+        <span class="sync-prefix">GitHub Gist:&nbsp;</span><b id="syncLabel">SYNCED</b>
+      </button>
+      <button class="sync-gear" id="openTokenModal" title="Настроить токен Gist">⚙</button>
+    </div>
+    <span class="sync-ver">v2.5 / main</span>
+  </div>
+</header>
+
+<main>
+  <!-- ================= HERO ================= -->
+  <section class="view active" id="view-hero" role="tabpanel">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">SYSTEM / CHARACTER OVERVIEW</div>
+        <h1 class="page-title">Твоё тело. Следующая версия.</h1>
+      </div>
+      <button class="btn btn-primary" data-goto="log">+ New Commit (Тренировка)</button>
+    </div>
+
+    <div class="hero-grid">
+      <!-- character -->
+      <article class="card hero-card">
+        <div class="hero-top">
+          <span class="mono-label">LVL <b id="heroLevel">14</b> // TIER <b id="heroTier">2</b></span>
+          <span class="online">ONLINE</span>
+        </div>
+        <h2 class="hero-name" id="heroName">Root_Lifter</h2>
+        <p class="hero-sub" id="heroTitle">Cyber-Powerlifter // Fullstack</p>
+        <div class="hero-frame" id="heroFrame" data-tier="2">
+          <div class="hero-glow"></div>
+          <img id="heroImage" src="assets/hero-tier-2.png" alt="Кибер-атлет Root_Lifter">
+          <div class="hero-ring"></div>
+          <button class="hero-photo-btn" id="photoUploadBtn" type="button" title="Загрузить фото">📷</button>
+          <button class="hero-photo-btn hero-photo-remove" id="photoRemoveBtn" type="button" title="Убрать фото">×</button>
+          <input type="file" id="photoInput" accept="image/*" hidden>
+        </div>
+        <div class="hero-meta">
+          <div class="hero-tierline"><span id="tierLabel">V2.0 Cyber-Enhanced</span><span id="tierNext">TIER 03 → LVL 16</span></div>
+          <div class="xp-row"><span>XP</span><span><b id="xpNow">1 420</b> / <span id="xpNext">2 000</span></span><span id="xpPct">71%</span></div>
+          <div class="xp-bar"><i id="xpFill" style="width:71%"></i></div>
+          <div class="xp-note" id="xpNote">Ещё 580 XP до следующего уровня</div>
+        </div>
+      </article>
+
+      <!-- overclocked muscle -->
+      <article class="card overclock-card">
+        <div class="card-head"><span class="mono-label">01 / OVERCLOCKED MUSCLE</span></div>
+        <h2 class="oc-muscle" id="ocMuscle">Грудные</h2>
+        <div class="oc-sub" id="ocSub">CHEST // ДОМИНИРУЮЩАЯ МОДУЛЬ</div>
+        <div class="oc-big"><span id="ocDelta">-%</span><span class="oc-caption">тоннажа за всё время</span></div>
+        <div class="oc-bottom">
+          <div>
+            <div class="oc-1rm"><span id="oc1rm">108</span><span> кг</span></div>
+            <div class="oc-caption2">Est. 1RM · <span id="ocLift">Жим лёжа</span></div>
+          </div>
+          <div class="oc-side">
+            <span class="green">OVERCLOCKED</span>
+            <span class="dim">Сильнее, чем вчера</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- stats -->
+      <article class="card radar-card">
+        <div class="card-head"><span class="mono-label">02 / ХАРАКТЕРИСТИКИ</span></div>
+        <div class="radar-body">
+          <div class="radar-canvas"><canvas id="radarChart"></canvas></div>
+          <ul class="stat-list" id="statList"></ul>
+        </div>
+      </article>
+
+      <!-- recent commits -->
+      <article class="card commits-card">
+        <div class="card-head">
+          <span class="mono-label">03 / RECENT COMMITS</span>
+          <span class="green small mono" id="lastSession">Последняя сессия · +350 XP</span>
+        </div>
+        <div class="commit-list" id="commitList"></div>
+      </article>
+
+      <!-- activity -->
+      <article class="card activity-card">
+        <div class="card-head">
+          <span class="mono-label">04 / TRAINING ACTIVITY</span>
+          <button class="link small mono" data-goto="analytics">12 НЕДЕЛЬ / АНАЛИТИКА →</button>
+        </div>
+        <div class="activity-body">
+          <div class="activity-text">
+            <h3>Стабильность - твой бафф.</h3>
+            <p>Каждый подход обновляет систему.</p>
+          </div>
+          <div class="heatmap" id="heatmap"></div>
+          <div class="heat-legend">
+            <span>Легче</span>
+            <span class="heat-scale"><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i></span>
+            <span>Тяжелее</span>
+            <span class="dim">keep showing up._</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- system row: effects / quests / gm -->
+      <div class="system-grid">
+        <article class="card">
+          <div class="card-head"><span class="mono-label">05 / STATUS EFFECTS</span><span class="small mono dim">2 ACTIVE</span></div>
+          <div id="effectsList"></div>
+        </article>
+        <article class="card">
+          <div class="card-head"><span class="mono-label">06 / QUEST LOG</span><span class="small mono dim">ACTIVE</span></div>
+          <div id="questList"></div>
+        </article>
+        <article class="card">
+          <div class="card-head"><span class="mono-label">07 / GAME MASTER</span><span class="small mono green">● AI ONLINE</span></div>
+          <div class="terminal" id="gmNote">Инициализация...</div>
+        </article>
+      </div>
+    </div>
+  </section>
+  <!-- ================= LOG WORKOUT ================= -->
+  <section class="view" id="view-log" role="tabpanel">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">WORKSPACE / NEW SESSION</div>
+        <h1 class="page-title">Компилируем силу.</h1>
+      </div>
+      <button class="btn btn-primary" id="sessionBadge">● Сессия активна</button>
+    </div>
+
+    <div class="log-grid">
+      <!-- form -->
+      <article class="card form-card">
+        <div class="card-head">
+          <span class="mono-label">01 / НОВЫЙ ПОДХОД</span>
+          <span class="small mono dim">SESSION_003.sh</span>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Группа мышц</span>
+          <div class="muscle-tabs" id="muscleTabs"></div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Упражнение</span>
+          <div class="select-wrap"><select id="exerciseSelect" aria-label="Упражнение"></select></div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <span class="field-label">Вес (кг)</span>
+            <div class="stepper">
+              <button type="button" data-step="-2.5" data-target="weightInput" aria-label="Уменьшить вес">−</button>
+              <input id="weightInput" type="number" min="0" step="2.5" value="90" inputmode="decimal">
+              <button type="button" data-step="2.5" data-target="weightInput" aria-label="Увеличить вес">+</button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">Повторения</span>
+            <div class="stepper">
+              <button type="button" data-step="-1" data-target="repsInput" aria-label="Уменьшить повторения">−</button>
+              <input id="repsInput" type="number" min="1" step="1" value="6" inputmode="numeric">
+              <button type="button" data-step="1" data-target="repsInput" aria-label="Увеличить повторения">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="rpe-head">
+            <span class="field-label">RPE / Сложность подхода</span>
+            <span class="amber mono small" id="rpeValue">8.5 / 10 · ВЫСОКАЯ</span>
+          </div>
+          <input type="range" id="rpeInput" min="1" max="10" step="0.5" value="8.5" aria-label="RPE">
+          <div class="rpe-ticks"><span>1 · Легко</span><span>5 · Умеренно</span><span>10 · Отказ</span></div>
+        </div>
+
+        <button class="btn btn-primary btn-block" id="addSetBtn">+ Добавить подход</button>
+      </article>
+
+      <!-- live preview -->
+      <article class="card preview-card">
+        <div class="card-head">
+          <span class="mono-label">02 / LIVE PREVIEW</span>
+          <span class="green small mono">● ВЫЧИСЛЕНО</span>
+        </div>
+        <h3 class="preview-title">Потенциал твоего железа</h3>
+        <div class="preview-big"><span id="pv1rm">108</span><span>кг</span></div>
+        <div class="mono small dim" id="pvLift">РАСЧЁТНЫЙ 1RM // ЖИМ ШТАНГИ ЛЁЖА</div>
+        <div class="formula">
+          <div class="formula-title">Эпли: вес × (1 + повторения / 30)</div>
+          <div id="pvFormula">90 × (1 + 6 / 30) = 108 кг</div>
+        </div>
+        <div class="reward">
+          <div class="reward-xp">+<span id="pvXp">85</span> XP</div>
+          <div class="reward-copy">
+            <b>Награда за подход</b>
+            <small id="pvBonus">Бонус за высокий RPE!</small>
+          </div>
+        </div>
+        <div class="pv-stats mono small" id="pvStats"></div>
+        <div class="note mono">// Каждый подход - новый апгрейд.</div>
+      </article>
+
+      <!-- staged -->
+      <article class="card staged-card">
+        <div class="card-head">
+          <span class="mono-label">03 / STAGED CHANGES</span>
+          <span class="green small mono" id="stagedMeta">0 ПОДХОДОВ</span>
+        </div>
+        <div class="staged-table" id="stagedTable"></div>
+        <div class="staged-foot">
+          <div>
+            <b id="stagedTitle">Ожидание данных</b>
+            <div class="small mono dim" id="stagedSub">Добавь подход, чтобы синхронизировать сессию</div>
+          </div>
+          <button class="btn btn-green" id="finishBtn" disabled>↑ Push to Gist · Завершить сессию</button>
+        </div>
+      </article>
+    </div>
+  </section>
+  <!-- ================= ANALYTICS ================= -->
+  <section class="view" id="view-analytics" role="tabpanel">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">DATABASE / PERFORMANCE</div>
+        <h1 class="page-title">Прогресс в цифрах.</h1>
+      </div>
+      <button class="btn btn-primary" data-goto="log">+ New Commit (Тренировка)</button>
+    </div>
+
+    <article class="card goals-card">
+      <div class="card-head">
+        <span class="mono-label">ЦЕЛИ / GOALS</span>
+        <span class="small mono dim" id="goalsCount">0 ЦЕЛЕЙ</span>
+      </div>
+      <div class="goals-form">
+        <div class="gf-field gf-ex">
+          <span class="field-label">Упражнение</span>
+          <div class="select-wrap"><select id="goalExercise"></select></div>
+        </div>
+        <div class="gf-field gf-metric">
+          <span class="field-label">Метрика</span>
+          <div class="select-wrap">
+            <select id="goalMetric">
+              <option value="1rm">1RM (кг)</option>
+              <option value="weight">Вес (кг)</option>
+              <option value="reps">Повторения</option>
+            </select>
+          </div>
+        </div>
+        <div class="gf-field gf-target">
+          <span class="field-label">Цель</span>
+          <input id="goalTarget" type="number" min="0" step="2.5" value="100" inputmode="decimal">
+        </div>
+        <button class="btn btn-primary gf-add" id="goalAddBtn">+ Добавить цель</button>
+      </div>
+    </article>
+
+    <div class="records-grid" id="recordsGrid"></div>
+
+    <div class="analytics-row">
+      <article class="card chart-card">
+        <div class="card-head">
+          <span class="mono-label">01 / ДИНАМИКА РАСЧЁТНОГО 1RM</span>
+          <span class="pill">6 МЕСЯЦЕВ</span>
+        </div>
+        <div class="chart-legend">
+          <span class="dot"></span><span id="chartExLabel">Жим лёжа</span><span class="dim">/ Эпли</span>
+          <span class="legend-right small mono dim">ИСТОРИЯ · КГ</span>
+        </div>
+        <div class="chart-wrap"><canvas id="lineChart"></canvas></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="mono-label">02 / РАСПРЕДЕЛЕНИЕ НАГРУЗКИ</span></div>
+        <div id="distribution"></div>
+        <div class="dist-hint" id="distHint">! Руки: добавить нагрузку в следующей сессии</div>
+      </article>
+    </div>
+
+    <div class="analytics-row2">
+      <article class="card">
+        <div class="card-head">
+          <span class="mono-label">03 / АКТИВНОСТЬ ТРЕНИРОВОК</span>
+          <span class="small mono dim">52 НЕДЕЛИ / ДЕНЬ</span>
+        </div>
+        <div class="analytics-activity">
+          <div class="heatmap heatmap-lg" id="heatmapAnalytics"></div>
+          <div class="activity-caption">
+            <h3>Твой лучший репозиторий - ты.</h3>
+            <p class="small muted">Каждая тренировка имеет значение.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="card next-card">
+        <div class="card-head"><span class="mono-label">04 / NEXT GOAL</span></div>
+        <div class="next-big"><span id="nextValue">115</span><span id="nextUnit">кг</span></div>
+        <div class="next-lift" id="nextLift">Жим лёжа</div>
+        <p class="next-copy" id="nextCopy">Следующая цель - +7 кг к текущему 1RM</p>
+        <p class="note mono">Демо-прогноз. Ориентир, а не гарантия результата. Эпли и Бжицки - оценочные формулы.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= HISTORY ================= -->
+  <section class="view" id="view-history" role="tabpanel">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">DATABASE / WORKOUT LOG</div>
+        <h1 class="page-title">Журнал тренировок.</h1>
+      </div>
+      <div class="head-actions">
+        <button class="btn btn-ghost" id="exportBtn">↓ Скачать data.json</button>
+        <button class="btn btn-primary" id="importGistBtn">↑ Импорт в Gist</button>
+      </div>
+    </div>
+    <div class="history-summary" id="historySummary"></div>
+    <div id="historyList"></div>
+  </section>
+</main>
+
+<footer class="statusbar">
+  <div class="left">
+    <span class="sb-dot"></span>
+    <span>SYSTEM ONLINE</span>
+    <span class="sep">/</span>
+    <span id="footName">Root_Lifter</span>
+    <span class="sep">/</span>
+    <span id="footTitle">Cyber-Powerlifter</span>
+  </div>
+  <div class="up">HARDWARE IS YOU. KEEP UPGRADING._</div>
+</footer>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+<div class="modal-overlay" id="tokenModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tokenModalTitle">
+    <div class="modal-head">
+      <span class="mono-label" id="tokenModalTitle">GIST AUTH / TOKEN</span>
+      <button class="modal-close" id="tokenClose" aria-label="Закрыть">×</button>
+    </div>
+    <p class="modal-copy">
+      Твой gist - secret, поэтому GitHub отдаёт его только с токеном. Вставь
+      <b>fine-grained personal access token</b> с правом <b>Gists: Read and write</b>.
+      Токен сохранится в localStorage этого браузера (виден только тебе).
+    </p>
+    <input class="modal-input" type="password" id="tokenInput" placeholder="github_pat_..." autocomplete="off" spellcheck="false">
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="tokenClear">Удалить токен</button>
+      <button class="btn btn-primary" id="tokenSave">Сохранить и синхронизировать</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

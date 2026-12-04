@@ -1,0 +1,17 @@
+# --- design / reference artifacts (not part of the site) ---
+old/
+*.pdf
+1.png
+2.png
+3.png
+AGENTS.md
+AGENTS.md.txt
+
+# --- OS / editor junk ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# --- logs / temp ---
+*.log
+node_modules/
